@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Monuments en France – WDQS & RAWGraphs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Librairies Vega -->
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .graph {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 30px;
+    }
+    img {
+      max-width: 100%;
+      display: block;
+      margin: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Visualisation des monuments en France</h1>
+
+<!-- ===================== -->
+<!-- GRAPHIQUE 1 : WDQS -->
+<!-- ===================== -->
+<div class="graph">
+  <h2>Graphique 1 — Données Wikidata (WDQS)</h2>
+  <p>Nuage de points basé sur les coordonnées géographiques des monuments.</p>
+  <div id="wdqs-chart"></div>
+</div>
+
+<!-- ===================== -->
+<!-- GRAPHIQUE 2 : RAWGRAPHS -->
+<!-- ===================== -->
+<div class="graph">
+  <h2>Graphique 2 — RAWGraphs (Bubble chart)</h2>
+  <p>Représentation des monuments avec taille proportionnelle à la hauteur.</p>
+  <img src="rawgraphs.svg" alt="Graphique RAWGraphs">
+</div>
+
+<script>
+const sparqlQuery = `
+SELECT ?monumentLabel ?year ?height ?lat ?lon WHERE {
+  ?monument wdt:P17 wd:Q142 .
+
+  OPTIONAL { ?monument wdt:P571 ?year . }
+  OPTIONAL { ?monument wdt:P2048 ?height . }
+
+  OPTIONAL {
+    ?monument wdt:P625 ?coord .
+    BIND(geof:latitude(?coord) AS ?lat)
+    BIND(geof:longitude(?coord) AS ?lon)
+  }
+
+  SERVICE wikibase:label {
+    bd:serviceParam wikibase:language "fr,en".
+  }
+}
+LIMIT 100
+`;
+
+const endpoint = "https://query.wikidata.org/sparql";
+const url = endpoint + "?format=json&query=" + encodeURIComponent(sparqlQuery);
+
+fetch(url, { headers: { "Accept": "application/sparql-results+json" } })
+  .then(response => response.json())
+  .then(data => {
+    const values = data.results.bindings
+      .map(d => ({
+        monument: d.monumentLabel?.value,
+        lat: d.lat ? Number(d.lat.value) : null,
+        lon: d.lon ? Number(d.lon.value) : null,
+        height: d.height ? Number(d.height.value) : null,
+        year: d.year?.value || null
+      }))
+      .filter(d => d.lat && d.lon);
+
+    const spec = {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "data": { "values": values },
+      "mark": { "type": "point", "filled": true, "size": 80 },
+      "encoding": {
+        "x": { "field": "lon", "type": "quantitative", "title": "Longitude" },
+        "y": { "field": "lat", "type": "quantitative", "title": "Latitude" },
+        "tooltip": [
+          { "field": "monument", "type": "nominal", "title": "Monument" },
+          { "field": "year", "type": "temporal", "title": "Date" },
+          { "field": "height", "type": "quantitative", "title": "Hauteur (m)" }
+        ]
+      }
+    };
+
+    vegaEmbed("#wdqs-chart", spec);
+  })
+  .catch(() => {
+    document.getElementById("wdqs-chart").innerHTML =
+      "<p>Erreur lors du chargement des données Wikidata.</p>";
+  });
+</script>
+
+</body>
+</html>
