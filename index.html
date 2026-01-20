@@ -1,117 +1,139 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <title>Monuments en France – WDQS & RAWGraphs</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <title>Séance 02 – Visualisations</title>
 
-  <!-- Librairies Vega -->
-  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
-  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
-  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+  <!-- D3 -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <!-- D3 Cloud -->
+  <script src="https://unpkg.com/d3-cloud/build/d3.layout.cloud.js"></script>
 
   <style>
     body {
       font-family: Arial, sans-serif;
-      margin: 30px;
+      margin: 40px;
     }
+
     h1 {
-      text-align: center;
-    }
-    .graph {
-      border: 1px solid #ddd;
-      border-radius: 10px;
-      padding: 15px;
       margin-bottom: 30px;
     }
-    img {
-      max-width: 100%;
-      display: block;
+
+    h2 {
+      margin-top: 60px;
+    }
+
+    /* Word cloud */
+    #wordcloud {
+      width: 600px;
+      height: 400px;
       margin: auto;
+      border: 1px solid #eee;
+    }
+
+    /* Images */
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .gallery img {
+      width: 160px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .gallery img:hover {
+      transform: scale(1.1);
+      opacity: 0.85;
     }
   </style>
 </head>
 
 <body>
 
-<h1>Visualisation des monuments en France</h1>
+<h1>Séance 02 – Visualisations interactives</h1>
 
-<!-- ===================== -->
-<!-- GRAPHIQUE 1 : WDQS -->
-<!-- ===================== -->
-<div class="graph">
-  <h2>Graphique 1 — Données Wikidata (WDQS)</h2>
-  <p>Nuage de points basé sur les coordonnées géographiques des monuments.</p>
-  <div id="wdqs-chart"></div>
-</div>
+<!-- TEXTE -->
+<h2>1. Visualisation de textes – Nuage de mots</h2>
+<p>
+Nuage de mots représentant un corpus lié aux humanités numériques.
+La taille et la couleur facilitent l’exploration visuelle.
+</p>
 
-<!-- ===================== -->
-<!-- GRAPHIQUE 2 : RAWGRAPHS -->
-<!-- ===================== -->
-<div class="graph">
-  <h2>Graphique 2 — RAWGraphs (Bubble chart)</h2>
-  <p>Représentation des monuments avec taille proportionnelle à la hauteur.</p>
-  <img src="rawgraphs.svg" alt="Graphique RAWGraphs">
+<div id="wordcloud"></div>
+
+<!-- IMAGES -->
+<h2>2. Visualisation d’images – Galerie interactive</h2>
+<p>
+Galerie d’images interactive inspirée des visualisations esthétiques vues en cours.
+</p>
+
+<div class="gallery">
+  <img src="https://picsum.photos/300/200?random=1">
+  <img src="https://picsum.photos/300/200?random=2">
+  <img src="https://picsum.photos/300/200?random=3">
+  <img src="https://picsum.photos/300/200?random=4">
+  <img src="https://picsum.photos/300/200?random=5">
 </div>
 
 <script>
-const sparqlQuery = `
-SELECT ?monumentLabel ?year ?height ?lat ?lon WHERE {
-  ?monument wdt:P17 wd:Q142 .
+  /* Données du nuage */
+  const words = [
+    { text: "visualisation", size: 70 },
+    { text: "données", size: 60 },
+    { text: "texte", size: 45 },
+    { text: "image", size: 50 },
+    { text: "culture", size: 40 },
+    { text: "humanités", size: 55 },
+    { text: "numérique", size: 48 },
+    { text: "analyse", size: 35 },
+    { text: "exploration", size: 42 },
+    { text: "interaction", size: 38 }
+  ];
 
-  OPTIONAL { ?monument wdt:P571 ?year . }
-  OPTIONAL { ?monument wdt:P2048 ?height . }
+  const width = 600;
+  const height = 400;
 
-  OPTIONAL {
-    ?monument wdt:P625 ?coord .
-    BIND(geof:latitude(?coord) AS ?lat)
-    BIND(geof:longitude(?coord) AS ?lon)
+  const color = d3.scaleOrdinal(d3.schemeCategory10);
+
+  d3.layout.cloud()
+    .size([width, height])
+    .words(words)
+    .padding(5)
+    .rotate(() => ~~(Math.random() * 2) * 90)
+    .font("Arial")
+    .fontSize(d => d.size)
+    .on("end", draw)
+    .start();
+
+  function draw(words) {
+    d3.select("#wordcloud")
+      .append("svg")
+      .attr("width", width)
+      .attr("height", height)
+      .append("g")
+      .attr("transform", `translate(${width / 2}, ${height / 2})`)
+      .selectAll("text")
+      .data(words)
+      .enter()
+      .append("text")
+      .style("font-size", d => d.size + "px")
+      .style("fill", (d, i) => color(i))
+      .style("cursor", "pointer")
+      .attr("text-anchor", "middle")
+      .attr("transform", d => `translate(${d.x}, ${d.y}) rotate(${d.rotate})`)
+      .text(d => d.text)
+      .on("mouseover", function () {
+        d3.select(this).style("opacity", 0.6);
+      })
+      .on("mouseout", function () {
+        d3.select(this).style("opacity", 1);
+      });
   }
-
-  SERVICE wikibase:label {
-    bd:serviceParam wikibase:language "fr,en".
-  }
-}
-LIMIT 100
-`;
-
-const endpoint = "https://query.wikidata.org/sparql";
-const url = endpoint + "?format=json&query=" + encodeURIComponent(sparqlQuery);
-
-fetch(url, { headers: { "Accept": "application/sparql-results+json" } })
-  .then(response => response.json())
-  .then(data => {
-    const values = data.results.bindings
-      .map(d => ({
-        monument: d.monumentLabel?.value,
-        lat: d.lat ? Number(d.lat.value) : null,
-        lon: d.lon ? Number(d.lon.value) : null,
-        height: d.height ? Number(d.height.value) : null,
-        year: d.year?.value || null
-      }))
-      .filter(d => d.lat && d.lon);
-
-    const spec = {
-      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-      "data": { "values": values },
-      "mark": { "type": "point", "filled": true, "size": 80 },
-      "encoding": {
-        "x": { "field": "lon", "type": "quantitative", "title": "Longitude" },
-        "y": { "field": "lat", "type": "quantitative", "title": "Latitude" },
-        "tooltip": [
-          { "field": "monument", "type": "nominal", "title": "Monument" },
-          { "field": "year", "type": "temporal", "title": "Date" },
-          { "field": "height", "type": "quantitative", "title": "Hauteur (m)" }
-        ]
-      }
-    };
-
-    vegaEmbed("#wdqs-chart", spec);
-  })
-  .catch(() => {
-    document.getElementById("wdqs-chart").innerHTML =
-      "<p>Erreur lors du chargement des données Wikidata.</p>";
-  });
 </script>
 
 </body>
