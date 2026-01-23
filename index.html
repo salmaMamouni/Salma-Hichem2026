@@ -1,140 +1,116 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Séance 02 – Visualisations</title>
-
-  <!-- D3 -->
-  <script src="https://d3js.org/d3.v7.min.js"></script>
-  <!-- D3 Cloud -->
-  <script src="https://unpkg.com/d3-cloud/build/d3.layout.cloud.js"></script>
-
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 40px;
-    }
-
-    h1 {
-      margin-bottom: 30px;
-    }
-
-    h2 {
-      margin-top: 60px;
-    }
-
-    /* Word cloud */
-    #wordcloud {
-      width: 600px;
-      height: 400px;
-      margin: auto;
-      border: 1px solid #eee;
-    }
-
-    /* Images */
-    .gallery {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
-      margin-top: 20px;
-    }
-
-    .gallery img {
-      width: 160px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-
-    .gallery img:hover {
-      transform: scale(1.1);
-      opacity: 0.85;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisation des Monuments Européens</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Leaflet.js pour les cartes -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
-
 <body>
+    <!-- En-tête de l'application -->
+    <header>
+        <div class="container">
+            <h1>📊 Visualisation de Données - Monuments Européens</h1>
+            <p class="subtitle">Analysez et explorez les données interactivement</p>
+        </div>
+    </header>
 
-<h1>Séance 02 – Visualisations interactives</h1>
+    <!-- Section principale -->
+    <main class="container">
+        <!-- Zone d'import de fichier -->
+        <section class="upload-section">
+            <div class="upload-box">
+                <div class="upload-icon">📊</div>
+                <h2>Bienvenue dans l'application de visualisation</h2>
+                <p class="upload-description">
+                    Importez vos données pour découvrir des visualisations interactives
+                    et analyser vos informations en profondeur.
+                </p>
+                
+                <div class="upload-actions">
+                    <div class="upload-group">
+                        <h3>📁 Importer vos données</h3>
+                        <p>Formats acceptés : CSV, TXT</p>
+                        <input type="file" id="fileInput" accept=".csv,.txt" />
+                        <label for="fileInput" class="upload-btn">
+                            <span>📂</span> Choisir un fichier
+                        </label>
+                        <div id="fileInfo" class="file-info"></div>
+                    </div>
+                    
+                    <div class="divider">
+                        <span>OU</span>
+                    </div>
+                    
+                    <div class="upload-group">
+                        <h3>�️ Importer une image</h3>
+                        <p>Reconnaissance de monument (JPG, PNG)</p>
+                        <input type="file" id="imageInput" accept=".jpg,.jpeg,.png" />
+                        <label for="imageInput" class="upload-btn-image">
+                            <span>📷</span> Choisir une image
+                        </label>
+                        <div id="imageInfo" class="file-info"></div>
+                    </div>
+                    
+                    <div class="divider">
+                        <span>OU</span>
+                    </div>
+                    
+                    <div class="upload-group">
+                        <h3>�📚 Utiliser l'exemple</h3>
+                        <p>Découvrez les monuments européens</p>
+                        <button id="loadExampleBtn" class="example-btn">
+                            <span>✨</span> Charger l'exemple
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-<!-- TEXTE -->
-<h2>1. Visualisation de textes – Nuage de mots</h2>
-<p>
-Nuage de mots représentant un corpus lié aux humanités numériques.
-La taille et la couleur facilitent l’exploration visuelle.
-</p>
+        <!-- Message d'état -->
+        <div id="statusMessage" class="status-message"></div>
+        
+        <!-- Modal pour la reconnaissance d'image -->
+        <div id="imageModal" class="modal hidden">
+            <div class="modal-content image-modal-content">
+                <span class="close-btn" id="closeImageModal">&times;</span>
+                <h2 id="imageModalTitle">🖼️ Reconnaissance de monument</h2>
+                <div id="imageModalBody" class="image-modal-body">
+                    <div class="image-preview">
+                        <img id="previewImage" src="" alt="Monument" />
+                    </div>
+                    <div class="monument-detection">
+                        <h3>Monument détecté :</h3>
+                        <p id="detectedMonument" class="detected-name">Analyse en cours...</p>
+                        <div id="monumentStats" class="monument-stats"></div>
+                        
+                        <!-- Carte de localisation -->
+                        <div id="mapContainer" class="map-container hidden">
+                            <h4>📍 Localisation</h4>
+                            <div id="monumentMap" class="monument-map"></div>
+                        </div>
+                        
+                        <button id="addToVisualizationBtn" class="add-viz-btn hidden">
+                            ➕ Ajouter aux visualisations
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
 
-<div id="wordcloud"></div>
+    <!-- Pied de page -->
+    <footer>
+        <div class="container">
+            <p>© 2026 - Projet Universitaire de Visualisation de Données</p>
+            <p>Développé avec HTML, CSS, JavaScript et Chart.js</p>
+        </div>
+    </footer>
 
-<!-- IMAGES -->
-<h2>2. Visualisation d’images – Galerie interactive</h2>
-<p>
-Galerie d’images interactive inspirée des visualisations esthétiques vues en cours.
-</p>
-
-<div class="gallery">
-  <img src="https://picsum.photos/300/200?random=1">
-  <img src="https://picsum.photos/300/200?random=2">
-  <img src="https://picsum.photos/300/200?random=3">
-  <img src="https://picsum.photos/300/200?random=4">
-  <img src="https://picsum.photos/300/200?random=5">
-</div>
-
-<script>
-  /* Données du nuage */
-  const words = [
-    { text: "visualisation", size: 70 },
-    { text: "données", size: 60 },
-    { text: "texte", size: 45 },
-    { text: "image", size: 50 },
-    { text: "culture", size: 40 },
-    { text: "humanités", size: 55 },
-    { text: "numérique", size: 48 },
-    { text: "analyse", size: 35 },
-    { text: "exploration", size: 42 },
-    { text: "interaction", size: 38 }
-  ];
-
-  const width = 600;
-  const height = 400;
-
-  const color = d3.scaleOrdinal(d3.schemeCategory10);
-
-  d3.layout.cloud()
-    .size([width, height])
-    .words(words)
-    .padding(5)
-    .rotate(() => ~~(Math.random() * 2) * 90)
-    .font("Arial")
-    .fontSize(d => d.size)
-    .on("end", draw)
-    .start();
-
-  function draw(words) {
-    d3.select("#wordcloud")
-      .append("svg")
-      .attr("width", width)
-      .attr("height", height)
-      .append("g")
-      .attr("transform", `translate(${width / 2}, ${height / 2})`)
-      .selectAll("text")
-      .data(words)
-      .enter()
-      .append("text")
-      .style("font-size", d => d.size + "px")
-      .style("fill", (d, i) => color(i))
-      .style("cursor", "pointer")
-      .attr("text-anchor", "middle")
-      .attr("transform", d => `translate(${d.x}, ${d.y}) rotate(${d.rotate})`)
-      .text(d => d.text)
-      .on("mouseover", function () {
-        d3.select(this).style("opacity", 0.6);
-      })
-      .on("mouseout", function () {
-        d3.select(this).style("opacity", 1);
-      });
-  }
-</script>
-
+    <!-- Script principal -->
+    <script src="app.js"></script>
 </body>
 </html>

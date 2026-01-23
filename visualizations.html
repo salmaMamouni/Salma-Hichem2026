@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisations - Monuments Européens</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Leaflet.js pour les cartes -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Chart.js pour les graphiques -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="visualizations-page">
+    <!-- En-tête avec navigation -->
+    <header class="header-viz">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>📊 Monuments Européens</h1>
+                </div>
+                <a href="index.html" class="back-btn">
+                    <span>←</span> Charger d'autres données
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barre de navigation pour les vues -->
+    <nav class="viz-navbar">
+        <div class="container">
+            <div class="nav-items">
+                <button class="nav-item active" data-view="overview">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Vue d'ensemble</span>
+                </button>
+                <button class="nav-item" data-view="pie">
+                    <span class="nav-icon">🥧</span>
+                    <span class="nav-label">Camembert</span>
+                </button>
+                <button class="nav-item" data-view="bar">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-label">Barres</span>
+                </button>
+                <button class="nav-item" data-view="table">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-label">Tableau</span>
+                </button>
+                <button class="nav-item" data-view="timeline">
+                    <span class="nav-icon">⏱️</span>
+                    <span class="nav-label">Chronologie</span>
+                </button>
+                <button class="nav-item" data-view="map">
+                    <span class="nav-icon">🗺️</span>
+                    <span class="nav-label">Carte Mondiale</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteneur principal des vues -->
+    <main class="container viz-container">
+        
+        <!-- VUE 1 : VUE D'ENSEMBLE -->
+        <section id="overview-view" class="viz-view active">
+            <h2 class="view-title">📊 Vue d'ensemble des données</h2>
+            
+            <!-- Statistiques globales -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏛️</div>
+                    <div class="stat-content">
+                        <h3>Total de monuments</h3>
+                        <p id="totalMonuments" class="stat-value">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🌍</div>
+                    <div class="stat-content">
+                        <h3>Pays représentés</h3>
+                        <p id="totalCountries" class="stat-value">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <h3>Visiteurs totaux/an</h3>
+                        <p id="totalVisitors" class="stat-value">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🕰️</div>
+                    <div class="stat-content">
+                        <h3>Monument le plus ancien</h3>
+                        <p id="oldestMonument" class="stat-value">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphiques côte à côte -->
+            <div class="charts-grid">
+                <div class="chart-box">
+                    <h3>🥧 Répartition par pays</h3>
+                    <canvas id="pieChartOverview"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>📊 Top 10 monuments les plus visités</h3>
+                    <canvas id="barChartOverview"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- VUE 2 : DIAGRAMME EN CAMEMBERT -->
+        <section id="pie-view" class="viz-view">
+            <h2 class="view-title">🥧 Répartition des monuments par pays</h2>
+            <div class="chart-container-large">
+                <div class="chart-box-large">
+                    <canvas id="pieChart"></canvas>
+                </div>
+                <div class="chart-legend-custom" id="pieLegend"></div>
+            </div>
+        </section>
+
+        <!-- VUE 3 : DIAGRAMME EN BARRES -->
+        <section id="bar-view" class="viz-view">
+            <h2 class="view-title">📈 Nombre de visiteurs par monument</h2>
+            <div class="controls-bar">
+                <label for="barLimit">Afficher les 
+                    <select id="barLimit">
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                        <option value="all">Tous</option>
+                    </select>
+                    monuments les plus visités
+                </label>
+            </div>
+            <div class="chart-container-large">
+                <div class="chart-box-large">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- VUE 4 : TABLEAU DÉTAILLÉ -->
+        <section id="table-view" class="viz-view">
+            <h2 class="view-title">📋 Liste détaillée des monuments</h2>
+            
+            <div class="table-container">
+                <div class="table-controls">
+                    <input type="text" id="searchInput" placeholder="🔍 Rechercher un monument..." />
+                    <select id="countryFilter">
+                        <option value="">🌍 Tous les pays</option>
+                    </select>
+                    <select id="sortBy">
+                        <option value="nom">Trier par nom</option>
+                        <option value="pays">Trier par pays</option>
+                        <option value="annee">Trier par année</option>
+                        <option value="visiteurs">Trier par visiteurs</option>
+                    </select>
+                </div>
+                <div class="table-wrapper">
+                    <table id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>Monument</th>
+                                <th>Pays</th>
+                                <th>Année</th>
+                                <th>Hauteur (m)</th>
+                                <th>Visiteurs/an</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VUE 5 : CHRONOLOGIE -->
+        <section id="timeline-view" class="viz-view">
+            <h2 class="view-title">⏱️ Chronologie historique des monuments</h2>
+            <div class="chart-container-large">
+                <div class="chart-box-large">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+            <div class="timeline-info">
+                <p>💡 Ce graphique montre l'évolution de la construction des monuments à travers les siècles</p>
+            </div>
+        </section>
+
+        <!-- VUE 6 : CARTE MONDIALE -->
+        <section id="map-view" class="viz-view">
+            <h2 class="view-title">🗺️ Carte mondiale des monuments</h2>
+            <div class="map-world-container">
+                <div class="map-info-bar">
+                    <p>🌍 <strong id="mapMonumentCount">0</strong> monuments géolocalisés</p>
+                    <p>💡 Cliquez sur les marqueurs pour voir les détails</p>
+                </div>
+                <div id="worldMap" class="world-map"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal pour les détails d'un monument -->
+    <div id="detailsModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <div id="modalBody" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Pied de page -->
+    <footer>
+        <div class="container">
+            <p>© 2026 - Projet Universitaire de Visualisation de Données</p>
+            <p>Développé avec HTML, CSS, JavaScript et Chart.js</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="visualizations.js"></script>
+</body>
+</html>

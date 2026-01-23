@@ -1,0 +1,79 @@
+Monument: Statue de la Liberté
+Pays: États-Unis
+Année: 1886
+Hauteur: 93
+Largeur: 47
+Visiteurs: 4500000
+Description: Cadeau de la France symbole de liberté à New York
+
+Monument: Machu Picchu
+Pays: Pérou
+Année: 1450
+Hauteur: 2430
+Largeur: 530
+Visiteurs: 1500000
+Description: Cité inca perchée dans les Andes péruviennes
+
+Monument: Taj Mahal
+Pays: Inde
+Année: 1653
+Hauteur: 73
+Largeur: 95
+Visiteurs: 8000000
+Description: Mausolée de marbre blanc symbole d'amour éternel
+
+Monument: Christ Rédempteur
+Pays: Brésil
+Année: 1931
+Hauteur: 38
+Largeur: 28
+Visiteurs: 2000000
+Description: Statue monumentale dominant Rio de Janeiro
+
+Monument: Pyramide de Khéops
+Pays: Égypte
+Année: -2560
+Hauteur: 139
+Largeur: 230
+Visiteurs: 14700000
+Description: Plus grande des pyramides de Gizeh merveille antique
+
+Monument: Grande Muraille
+Pays: Chine
+Année: -220
+Hauteur: 8
+Largeur: 21196000
+Visiteurs: 10000000
+Description: Fortification millénaire la plus longue du monde
+
+Monument: Petra
+Pays: Jordanie
+Année: -300
+Hauteur: 40
+Largeur: 25
+Visiteurs: 1000000
+Description: Cité nabatéenne taillée dans la roche rose
+
+Monument: Chichen Itza
+Pays: Mexique
+Année: 600
+Hauteur: 30
+Largeur: 55
+Visiteurs: 2600000
+Description: Cité maya et pyramide de Kukulcán
+
+Monument: Sydney Opera House
+Pays: Australie
+Année: 1973
+Hauteur: 65
+Largeur: 120
+Visiteurs: 8200000
+Description: Opéra emblématique aux voiles blanches iconiques
+
+Monument: Burj Khalifa
+Pays: Émirats arabes unis
+Année: 2010
+Hauteur: 828
+Largeur: 250
+Visiteurs: 1870000
+Description: Plus haute tour du monde à Dubaï
